@@ -1,113 +1,130 @@
-<a href="https://demo-nextjs-with-supabase.vercel.app/">
-  <img alt="Next.js and Supabase Starter Kit - the fastest way to build apps with Next.js and Supabase" src="https://demo-nextjs-with-supabase.vercel.app/opengraph-image.png">
-  <h1 align="center">Next.js and Supabase Starter Kit</h1>
-</a>
+# Ngori Report
 
-<p align="center">
- The fastest way to build apps with Next.js and Supabase
-</p>
+**Incident Reporting & Public Accountability Platform — Kenya MVP prototype**
 
-<p align="center">
-  <a href="#features"><strong>Features</strong></a> ·
-  <a href="#demo"><strong>Demo</strong></a> ·
-  <a href="#deploy-to-vercel"><strong>Deploy to Vercel</strong></a> ·
-  <a href="#clone-and-run-locally"><strong>Clone and run locally</strong></a> ·
-  <a href="#feedback-and-issues"><strong>Feedback and issues</strong></a>
-  <a href="#more-supabase-examples"><strong>More Examples</strong></a>
-</p>
-<br/>
+Ngori Report is a Next.js (App Router) + Supabase application implementing the end-to-end incident reporting and case accountability workflow defined in the product specification below: private citizen submissions with unique reference numbers, role-based case queues, timestamped public progress updates, private internal notes, access-controlled documents, source-grounded advisory legal analysis, a full audit trail, closure outcomes with reporter feedback, and a public aggregate transparency dashboard.
 
-## Features
+> **Not an emergency service.** Users facing immediate danger are directed to Kenya Police emergency numbers (999 / 112) or the nearest police station. Use **synthetic data only** for demonstrations.
 
-- Works across the entire [Next.js](https://nextjs.org) stack
-  - App Router
-  - Pages Router
-  - Proxy
-  - Client
-  - Server
-  - It just works!
-- supabase-ssr. A package to configure Supabase Auth to use cookies
-- Password-based authentication block installed via the [Supabase UI Library](https://supabase.com/ui/docs/nextjs/password-based-auth)
-- Styling with [Tailwind CSS](https://tailwindcss.com)
-- Components with [shadcn/ui](https://ui.shadcn.com/)
-- Optional deployment with [Supabase Vercel Integration and Vercel deploy](#deploy-your-own)
-  - Environment variables automatically assigned to Vercel project
+---
 
-## Demo
+## 1. Quick start (local development)
 
-You can view a fully working demo at [demo-nextjs-with-supabase.vercel.app](https://demo-nextjs-with-supabase.vercel.app/).
+1. Create a project at [Supabase](https://supabase.com/dashboard) (a free project is fine).
+2. Apply the database migration in **one step**:
+   - **Option A (SQL Editor):** Open Supabase Dashboard → **SQL Editor**, paste the full contents of `supabase/migrations/202701010001_ngori_mvp.sql`, and click **Run**.
+   - **Option B (Supabase CLI):** Link your project (`supabase link --project-ref <ref>`) and run `supabase db push`.
+3. In Supabase Dashboard → **Authentication → Sign In / Providers → Email**:
+   - For fast hackathon demos, disable **Confirm email** (or run the seed script which creates pre-confirmed demo users via the Admin API).
+   - Add your Vercel production URL and `http://localhost:3000/**` to **Authentication → URL Configuration → Redirect URLs**.
+4. Copy `.env.example` to `.env.local` and fill in:
 
-## Deploy to Vercel
-
-Vercel deployment will guide you through creating a Supabase account and project.
-
-After installation of the Supabase integration, all relevant environment variables will be assigned to the project so the deployment is fully functioning.
-
-[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Fvercel%2Fnext.js%2Ftree%2Fcanary%2Fexamples%2Fwith-supabase&project-name=nextjs-with-supabase&repository-name=nextjs-with-supabase&demo-title=nextjs-with-supabase&demo-description=This+starter+configures+Supabase+Auth+to+use+cookies%2C+making+the+user%27s+session+available+throughout+the+entire+Next.js+app+-+Client+Components%2C+Server+Components%2C+Route+Handlers%2C+Server+Actions+and+Middleware.&demo-url=https%3A%2F%2Fdemo-nextjs-with-supabase.vercel.app%2F&external-id=https%3A%2F%2Fgithub.com%2Fvercel%2Fnext.js%2Ftree%2Fcanary%2Fexamples%2Fwith-supabase&demo-image=https%3A%2F%2Fdemo-nextjs-with-supabase.vercel.app%2Fopengraph-image.png)
-
-The above will also clone the Starter kit to your GitHub, you can clone that locally and develop locally.
-
-If you wish to just develop locally and not deploy to Vercel, [follow the steps below](#clone-and-run-locally).
-
-## Clone and run locally
-
-1. You'll first need a Supabase project which can be made [via the Supabase dashboard](https://database.new)
-
-2. Create a Next.js app using the Supabase Starter template npx command
-
-   ```bash
-   npx create-next-app --example with-supabase with-supabase-app
+   ```env
+   NEXT_PUBLIC_SUPABASE_URL=https://<project-ref>.supabase.co
+   NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=<publishable-or-anon-key>
+   SUPABASE_SERVICE_ROLE_KEY=<service-role-key> # server-only, used for signed URLs & seeding
    ```
 
-   ```bash
-   yarn create next-app --example with-supabase with-supabase-app
-   ```
+5. Install and seed demo data, then start the dev server:
 
    ```bash
-   pnpm create next-app --example with-supabase with-supabase-app
-   ```
-
-3. Use `cd` to change into the app's directory
-
-   ```bash
-   cd with-supabase-app
-   ```
-
-4. Rename `.env.example` to `.env.local` and update the following:
-
-  ```env
-  NEXT_PUBLIC_SUPABASE_URL=[INSERT SUPABASE PROJECT URL]
-  NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=[INSERT SUPABASE PROJECT API PUBLISHABLE OR ANON KEY]
-  ```
-  > [!NOTE]
-  > This example uses `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, which refers to Supabase's new **publishable** key format.
-  > Both legacy **anon** keys and new **publishable** keys can be used with this variable name during the transition period. Supabase's dashboard may show `NEXT_PUBLIC_SUPABASE_ANON_KEY`; its value can be used in this example.
-  > See the [full announcement](https://github.com/orgs/supabase/discussions/29260) for more information.
-
-  Both `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` can be found in [your Supabase project's API settings](https://supabase.com/dashboard/project/_?showConnect=true)
-
-5. You can now run the Next.js local development server:
-
-   ```bash
+   npm install
+   npm run seed:demo
    npm run dev
    ```
 
-   The starter kit should now be running on [localhost:3000](http://localhost:3000/).
+6. Open `http://localhost:3000`. On `/auth/login` you can click a **one-click demo login** button for each role.
 
-6. This template comes with the default shadcn/ui style initialized. If you instead want other ui.shadcn styles, delete `components.json` and [re-install shadcn/ui](https://ui.shadcn.com/docs/installation/next)
+### Demo accounts (created by `npm run seed:demo`)
 
-> Check out [the docs for Local Development](https://supabase.com/docs/guides/getting-started/local-development) to also run Supabase locally.
+| Role | Email | Password | What to test |
+| --- | --- | --- | --- |
+| Citizen / Reporter | `citizen.demo@example.com` | `NgoriDemo!2027` | Submit a report, get reference number, view public timeline, respond to info requests, upload docs, leave closure feedback |
+| Case Officer | `officer.demo@example.com` | `NgoriDemo!2027` | Triage unassigned cases, take an assignment, run AI analysis, record verification decisions & status updates, write internal notes, close with outcome |
+| Supervisor | `supervisor.demo@example.com` | `NgoriDemo!2027` | Assign/reassign officers, review overdue workload, manage user roles, edit handling targets, view global audit log |
 
-## Feedback and issues
+The seed script creates 4 synthetic cases (`is_demo = true`) covering: an overdue in-progress theft case, a fraud case awaiting reporter information, a closed assault case with recorded outcome and reporter feedback, and an overdue unassigned cybercrime case. It is **idempotent** (won't duplicate demo cases unless you pass `--force`).
 
-Please file feedback and issues over on the [Supabase GitHub org](https://github.com/supabase/supabase/issues/new/choose).
+---
 
-## More Supabase examples
+## 2. Deploying to Vercel (fixing the deployed link)
 
-- [Next.js Subscription Payments Starter](https://github.com/vercel/nextjs-subscription-payments)
-- [Cookie-based Auth and the Next.js 13 App Router (free course)](https://youtube.com/playlist?list=PL5S4mPUpp4OtMhpnp93EFSo42iQ40XjbF)
-- [Supabase Auth and the Next.js App Router](https://github.com/supabase/supabase/tree/master/examples/auth/nextjs)
-=======
+1. Push this branch/PR to GitHub and merge to `main` (or connect the branch in Vercel).
+2. In Vercel → Project `ngori-report` → **Settings → Environment Variables**, add for **Production** (and Preview if desired):
+   - `NEXT_PUBLIC_SUPABASE_URL`
+   - `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`
+   - `SUPABASE_SERVICE_ROLE_KEY` (server-only; **never** prefix with `NEXT_PUBLIC_`)
+3. Apply the SQL migration to the **production** Supabase project.
+4. **Redeploy** from Vercel Deployments (`Redeploy` without cache, or push a commit). `NEXT_PUBLIC_*` variables are baked into the build, so setting them without redeploying will leave the old build unchanged.
+5. Run `npm run seed:demo` locally pointed at the production Supabase URL/keys (or skip if you don't want demo data in production) and log in with the demo buttons.
+6. Share **`https://ngori-report.vercel.app`**. Deployment-specific URLs (`ngori-report-<hash>-...vercel.app`) are protected by Vercel SSO by default.
+
+---
+
+## 3. Architecture & security model
+
+### Server-enforced role-based access control
+
+Roles are stored in `public.profiles.role` (`reporter`, `officer`, `supervisor`). All sensitive checks run in **Postgres Row-Level Security (RLS)** and **security-definer RPC functions** — never only in React components.
+
+| Capability | Reporter | Case Officer | Supervisor |
+| --- | --- | --- | --- |
+| Create incident report | Yes (own account) | Yes | Yes |
+| Read a case row | Own reports only | Unassigned queue + assigned to them | All cases |
+| Public status timeline | Own reports only | Accessible cases | All |
+| Internal notes | **Never** (separate table + RPC) | Assigned case only | All cases |
+| Advance status / record verification decision | No | Assigned case only | Yes |
+| Assign cases | No | Self-assign unassigned case | Assign/reassign any officer |
+| Close case with outcome | No | Assigned case only | Yes |
+| Submit handling feedback | Own case once resolved/closed | View feedback on cases | View all |
+| View `staff_only` documents | Never | Only if case access permits | Yes |
+| AI assessments & review | Hidden (advisory internal) | Accessible cases; review requires work permission | All |
+| Public stats | Aggregate RPC only | Aggregate RPC | Aggregate RPC |
+
+Key implementation details:
+- **Internal notes isolation:** `case_status_history` holds *only* reporter-visible fields (`public_update`). Internal notes live in `case_internal_notes` with RLS restricting `SELECT` to the assigned officer or supervisor, and have **no direct INSERT grant** for client roles (inserts go through `add_internal_note` RPC).
+- **All writes via audited RPCs:** `anon`/`authenticated` are granted `SELECT` only on case tables. Mutations go through `security definer` functions (`create_case`, `update_case_status`, `assign_case`, `close_case`, `record_document_metadata`, etc.) that re-check permissions with `auth.uid()`, write `audit_events`, update timelines, and enqueue reporter notifications atomically.
+- **Reference numbers:** `NGR-YYYY-NNNNNN` generated from a Postgres sequence inside `create_case` with a unique constraint and collision retry.
+- **Documents:** Private Supabase Storage bucket `case-documents` (PDF/JPG/PNG/WebP, max 10 MB, SHA-256 hash recorded). Uploads go through `/api/cases/[caseId]/documents` which validates file type/size, uploads under the user's JWT (storage RLS enforced), and writes metadata via RPC. Downloads go through `/api/documents/[documentId]/download` which checks RLS on the document row, **writes a `document_downloaded` audit event first**, then issues a **120-second signed URL** (redirect — URLs never appear in public pages or DB).
+- **Public dashboard safety:** `get_public_stats()` is a `security definer` function callable by `anon` that returns **only aggregated counts and averages** for two buckets: `demo` (`is_demo = true`, synthetic) and `live` (`is_demo = false`, operational). `anon` has **no SELECT grant on any table**.
+
+### AI-assisted analysis — grounded and auditable
+
+`lib/ai/analysis.ts` (`ngori-kb-rules-1.0.0`) is a deterministic, versioned retrieval-and-rules engine over `lib/ai/knowledge-base.ts`:
+
+- **Why deterministic rules by default?** It runs with **zero extra API keys**, is fully reproducible for tests, and **cannot hallucinate statutes or section numbers**. It suggests a category via keyword scoring, retrieves only curated knowledge-base entries, detects missing facts, and compares case age against handling targets.
+- **Verbatim vs. summary separation:** Every legal reference explicitly tags `excerpt_type: "verbatim"` (word-for-word checked text) or `"summary"` (paraphrase of a verified section — officer must open the linked Kenya Law page). URLs point to official Kenya Law (`kenyalaw.org`) or official text hosts.
+- **Human review loop:** Officers can accept, correct (optionally applying a corrected category to the case), or reject an assessment with reviewer notes. Every version and review decision is retained in `ai_assessments` and `audit_events`. Reporters never see unreviewed AI output.
+
+### Overdue rules
+
+Configured per category in `handling_targets` (`review_due_hours`, `resolution_due_hours`, editable by supervisors at `/admin`). A case is overdue when:
+1. It is open and in `submitted` or `under_review` beyond `review_due_hours` since submission, **or**
+2. It is open beyond `resolution_due_hours` since submission.
+
+The same rule is implemented in Postgres (`is_case_overdue`) for public aggregates and in TypeScript (`computeOverdueInfo`) for UI badges.
+
+---
+
+## 4. Demo acceptance walkthrough (README §10)
+
+1. **Log in as Citizen** → *Submit a report* → fill category, time, location, description and a PDF/photo → **Submit incident report**. Save the `NGR-...` reference shown.
+2. While still logged in, open the case: initial **AI analysis** has already been generated (visible to officers), public timeline shows *Submitted*.
+3. **Sign in as Supervisor** → *Officer queue* → open the new case → **Assign** it to `David Otieno (Officer)`. Citizen receives a notification.
+4. **Sign in as Case Officer** → open the case → review the AI assessment and legal citations on Kenya Law → record a review decision (Accept / Correct / Reject).
+5. In **Update status & verification**, choose status `In progress` (or `Awaiting your information`), write a public update → Save.
+6. Add an **Internal note** and optionally upload a `staff_only` document.
+7. **Sign back in as Citizen** → open the case (refresh): you see the new public status update and notification — **not** the internal note, AI panel or staff-only document. Respond with additional info/documents.
+8. **Sign in as Case Officer** → close with an outcome and closure reason.
+9. **As Citizen** → view outcome and submit a star rating + feedback.
+10. Open **`/transparency`** in an **incognito / fresh browser session** (logged out) → confirm aggregate live counts and metrics updated, while synthetic demo stats remain separate and no case details are exposed.
+
+Run `npm run seed:demo` beforehand to have all three roles and four rich demo cases ready without any manual database edits.
+
+---
+
+## Product Specification (README spec — merge conflict markers cleaned)
+
 # Product Specification: Incident Reporting & Public Accountability Platform
 
 **Working title:** Ngori Report 
@@ -525,4 +542,3 @@ A successful MVP demonstration must show:
 5. Whether the initial prototype will use synthetic data exclusively.
 6. The institutional workflow and escalation rules to simulate.
 7. The exact success criteria for the hackathon and the available development timeline.
->>>>>>> 7fa978dd9c2d00a401957e8334721a29a852db90
